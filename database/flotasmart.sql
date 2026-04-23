@@ -1,8 +1,4 @@
-CREATE DATABASE IF NOT EXISTS flotasmart
-CHARACTER SET utf8mb4
-COLLATE utf8mb4_unicode_ci;
-
-USE flotasmart;
+USE railway;
 
 CREATE TABLE IF NOT EXISTS usuarios (
     id_usuario INT NOT NULL AUTO_INCREMENT,
@@ -37,8 +33,10 @@ CREATE TABLE IF NOT EXISTS historial_uso (
     PRIMARY KEY (id_uso),
     KEY idx_historial_vehiculo (id_vehiculo),
     KEY idx_historial_usuario (id_usuario),
-    CONSTRAINT fk_historial_vehiculo FOREIGN KEY (id_vehiculo) REFERENCES vehiculos (id_vehiculo),
-    CONSTRAINT fk_historial_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios (id_usuario)
+    CONSTRAINT fk_historial_vehiculo 
+        FOREIGN KEY (id_vehiculo) REFERENCES vehiculos (id_vehiculo),
+    CONSTRAINT fk_historial_usuario 
+        FOREIGN KEY (id_usuario) REFERENCES usuarios (id_usuario)
 );
 
 CREATE TABLE IF NOT EXISTS eventos (
@@ -48,18 +46,21 @@ CREATE TABLE IF NOT EXISTS eventos (
     descripcion TEXT NOT NULL,
     causa_raiz VARCHAR(150) NULL,
     fecha_evento DATETIME NOT NULL,
-    costo DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
+    costo DECIMAL(10,2) NOT NULL DEFAULT 0.00,
     PRIMARY KEY (id_evento),
     KEY idx_eventos_vehiculo (id_vehiculo),
-    CONSTRAINT fk_eventos_vehiculo FOREIGN KEY (id_vehiculo) REFERENCES vehiculos (id_vehiculo)
+    CONSTRAINT fk_eventos_vehiculo 
+        FOREIGN KEY (id_vehiculo) REFERENCES vehiculos (id_vehiculo)
 );
 
+--  USUARIO ADMIN (solo si no existe)
 INSERT INTO usuarios (nombre, correo, contrasena, rol)
 SELECT 'Administrador', 'admin@flotasmart.com', '123456', 'administrador'
 WHERE NOT EXISTS (
     SELECT 1 FROM usuarios WHERE correo = 'admin@flotasmart.com'
 );
 
+--  VEHÍCULOS DE PRUEBA
 INSERT INTO vehiculos (placa, marca, modelo, anio, estado_actual)
 SELECT 'ABC-123', 'Toyota', 'Hilux', 2022, 'activo'
 WHERE NOT EXISTS (
